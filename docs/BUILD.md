@@ -38,8 +38,8 @@ runs `install/install.py`, which reads the profile `install/games/mtg14.json`. I
    checked by its hash), configures the host renderer, builds `renut_shader_cache_gen`, gives the
    alpha-tested pixel shaders their early alpha test (`tools/renut_early_alpha.py`, each copy
    self-checked against the original), translates to SPIR-V and GLSL and assembles the deko3d package.
-9. **nro** — configures the Switch build with devkitA64 and builds the NRO with the name, author
-   and icon from `settings.ini` (or `--name`, `--author`, `--icon`). The translated shaders are
+9. **nro** — configures the Switch build with devkitA64 and builds the NRO with the name
+   and icon from `settings.ini` (or `--name`, `--icon`); the author is always Nispero. The translated shaders are
    built into the NRO, as in the build tested on the console.
 10. **assemble** — writes `output/switch/mtg14-nx/` (the NRO, the asset pack, `lua/` and `dlc/`)
     and its SHA256 manifest. The game writes its own `mtg14.toml` there at the first start.

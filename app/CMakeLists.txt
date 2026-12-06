@@ -520,10 +520,9 @@ if(REXGLUE_PLATFORM_SWITCH)
         set(_mtg14_icon ICON "${CMAKE_CURRENT_SOURCE_DIR}/../out/icon_dev.jpg")
     endif()
     set(MTG14_NRO_NAME "Magic 2014" CACHE STRING "Homebrew Menu name")
-    set(MTG14_NRO_AUTHOR "Nispero" CACHE STRING "Homebrew Menu author")
     rexglue_switch_add_nro(mtg14
         NAME "${MTG14_NRO_NAME}"
-        AUTHOR "${MTG14_NRO_AUTHOR}"
+        AUTHOR "Nispero"
         VERSION "${MTG14_VERSION}"
         ${_mtg14_icon})
 endif()

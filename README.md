@@ -77,9 +77,9 @@ Compressed files (`.zip`, `.7z`) must be extracted first. Every file is checked 
 SHA-256; modified copies are rejected. The exact hashes are in
 [install/games/mtg14.json](install/games/mtg14.json).
 
-### 4. Optional: name, author and icon
+### 4. Optional: name and icon
 
-Open `settings.ini` with Notepad to change the name and author shown in the Homebrew Menu,
+Open `settings.ini` with Notepad to change the name shown in the Homebrew Menu (the author is always Nispero),
 or the path of the icon. The icon is cropped to a square and resized for you. You can
 change them later and run `build.bat` again: only the NRO is rebuilt, in a few minutes.
 
@@ -170,7 +170,7 @@ sdk/                the ReXGlue fork this port uses (source and CMake; its big l
 tools/              dependency fetcher, STFS extraction, shaders, icons, asset pack and publication checks
 input/              put the original Xbox packages and optional icon here
 build.bat           Windows launcher
-settings.ini        Homebrew Menu name, author and icon
+settings.ini        Homebrew Menu name and icon
 docs/BUILD.md       how the pieces fit, step by step
 THIRD_PARTY.md      every dependency, its origin and its license
 LICENSE             GPL-3.0-or-later for project-owned code
