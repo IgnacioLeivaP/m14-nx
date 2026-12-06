@@ -8,7 +8,7 @@ del juego.
 
     py -3 -I install/mtg14_lua.py --data <carpeta del juego> --out <carpeta de salida> [--only <salida>]
 
-Lo llama `install/install.py` (paso 5); cada entrada de `lua` en `install/games/mtg14.toml` dice su WAD, su ruta
+Lo llama `install/install.py` (paso 5); cada entrada de `lua` en `install/games/mtg14.json` dice su WAD, su ruta
 dentro del WAD, que operacion se aplica y como se llama el fichero de salida.
 
 Cuatro clases de fichero:
@@ -487,12 +487,12 @@ def main():
     ap.add_argument('--game', default='mtg14', help='juego de install/games/ (por defecto mtg14)')
     ap.add_argument('--only', help='generar solo este fichero de salida')
     a = ap.parse_args()
-    sys.path.insert(0, HERE)
-    import importlib.util  # noqa: E402
-    spec = importlib.util.spec_from_file_location('mtg14_install', os.path.join(HERE, 'install.py'))
-    instalador = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(instalador)   # install/install.py, el mismo lector de TOML
-    juego = instalador.cargar_juego(a.game)
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tools'))  # tools/wad.py
+    import json  # noqa: E402
+    with open(os.path.join(HERE, 'games', a.game + '.json'), encoding='utf-8') as f:
+        juego = json.load(f)
+    for entrada in juego.get('lua', []):
+        entrada.setdefault('clase', entrada.get('patch'))
     try:
         hechos = generar(a.data, juego.get('lua', []), a.out, a.only)
     except ErrorLua as exc:

@@ -21,7 +21,7 @@ endif()
 # Renut's XenosRecomp is built as an ExternalProject (gpu.cmake): it gets this build's whole host toolchain.
 set(BANJO_RENUT_XENOS_RECOMP_ARGS "")
 foreach(_mtg14_var CMAKE_C_COMPILER_TARGET CMAKE_CXX_COMPILER_TARGET CMAKE_LINKER_TYPE CMAKE_C_FLAGS CMAKE_CXX_FLAGS
-                     CMAKE_AR CMAKE_RC_COMPILER CMAKE_MT)
+                     CMAKE_AR CMAKE_RC_COMPILER CMAKE_MT CMAKE_MAKE_PROGRAM)
     if(DEFINED ${_mtg14_var} AND NOT "${${_mtg14_var}}" STREQUAL "")
         list(APPEND BANJO_RENUT_XENOS_RECOMP_ARGS "-D${_mtg14_var}=${${_mtg14_var}}")
     endif()
@@ -47,12 +47,12 @@ if(REXGLUE_PLATFORM_SWITCH)
     set(PLUME_DEKO3D ON CACHE BOOL "deko3d back end (Switch)" FORCE)
     set(BANJO_DEKO3D_HOST_SHADERS ON)
     set(BANJO_DEKO3D_SPIRV_CROSS "${CMAKE_SOURCE_DIR}/../out/deko3d_tools/spirv-cross-build/spirv-cross.exe" CACHE FILEPATH
-        "SPIRV-Cross for the deko3d host shaders (tools/deko3d_build_tools.sh)")
+        "SPIRV-Cross built by the installer for deko3d")
     set(BANJO_DEKO3D_UAM "${CMAKE_SOURCE_DIR}/../out/deko3d_tools/uam-build/uam.exe" CACHE FILEPATH
-        "uam (thirdparty/uam built for the PC) for the deko3d host shaders (tools/deko3d_build_tools.sh)")
+        "devkitPro uam staged by the installer for deko3d")
     foreach(_mtg14_tool BANJO_DEKO3D_SPIRV_CROSS BANJO_DEKO3D_UAM)
         if(NOT EXISTS "${${_mtg14_tool}}")
-            message(FATAL_ERROR "No ${${_mtg14_tool}}: run tools/deko3d_build_tools.sh first")
+            message(FATAL_ERROR "No ${${_mtg14_tool}}: run build.bat to prepare the shader tools")
         endif()
     endforeach()
     # peggle2-nx (2026-10-20): ON = the files of tools/renut_release_shaders.py (out/renut_switch_release): only the

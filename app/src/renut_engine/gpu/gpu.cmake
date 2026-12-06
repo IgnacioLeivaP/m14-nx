@@ -212,12 +212,11 @@ function(renut_xenos_shader_cache TARGET)
                     "${RENUT_GPU_GEN_DIR}/early_alpha_pass1.cpp" "${RENUT_SHADER_COMMON_DIR}/shader_common.h"
                     "${early_alpha_dir}"
             COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/../tools/renut_early_alpha.py" "${early_alpha_dir}" --jobs 1)
-        list(APPEND early_alpha_commands
-            COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_SOURCE_DIR}/../tools/mtg14_shader_fixes.py" "${early_alpha_dir}")
+        # BLENDINDICES1 (vs_4e9629ecf6e32f37) gets its input location from XenosRecomp's shader_common.h
+        # (install/thirdparty_overlay: X(BlendIndices, 1, 23)), so no HLSL fix-up runs here.
         set(early_alpha_env ${CMAKE_COMMAND} -E env "BANJO_HLSL_OVERRIDE=${early_alpha_dir}")
         set(early_alpha_depends "${CMAKE_SOURCE_DIR}/../tools/renut_early_alpha.py"
-                                "${CMAKE_SOURCE_DIR}/../tools/early_alpha.py"
-                                "${CMAKE_SOURCE_DIR}/../tools/mtg14_shader_fixes.py")
+                                "${CMAKE_SOURCE_DIR}/../tools/early_alpha.py")
         # peggle2-nx (2026-10-20): the three shaders Peggle 2 compiles at boot (the Bink movie trio, which no game file
         # holds) compiled from the port's own HLSL (shaders/port/renut, tools/renut_port_shaders.py) in place of the
         # translation of the containers the game made. Equivalent (the GLSL compared: the same arithmetic in the same

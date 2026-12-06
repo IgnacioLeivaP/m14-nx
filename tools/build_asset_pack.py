@@ -30,20 +30,18 @@ def _fnv_python(h, data):
 
 
 def _load_fnv_c():
-    """tools/fnv64.c compiled once into the system's temporary folder (ctypes); None if no C compiler is found.
-
-    The shared library is a build artefact: it goes outside the repository (and outside the tree the installer
-    copies here), so running this file never leaves anything behind that could be mistaken for source.
-    """
+    """tools/fnv64.c compiled once into out/tools (ctypes); None if no C compiler is found."""
     import ctypes
     import shutil
     import subprocess
-    import tempfile
     here = os.path.dirname(os.path.abspath(__file__))
-    lib = os.path.join(tempfile.gettempdir(), 'mtg14_tools', 'fnv64' + ('.dll' if os.name == 'nt' else '.so'))
+    root = os.path.dirname(here)
+    lib = os.path.join(root, 'out', 'tools', 'fnv64' + ('.dll' if os.name == 'nt' else '.so'))
     if not os.path.exists(lib):
         os.makedirs(os.path.dirname(lib), exist_ok=True)
-        candidates = [shutil.which('clang'), shutil.which('gcc'), shutil.which('cc')]
+        candidates = [os.environ.get('MTG14_CLANG'), os.environ.get('MTG14_LLVM') and os.path.join(os.environ['MTG14_LLVM'], 'bin', 'clang.exe'),
+                      os.path.join(root, '..', '_tools', 'llvm', 'bin', 'clang.exe'),
+                      shutil.which('clang'), shutil.which('gcc'), shutil.which('cc')]
         for cc in [c for c in candidates if c and os.path.exists(c)]:
             if subprocess.run([cc, '-O2', '-shared', '-o', lib, os.path.join(here, 'fnv64.c')] +
                               ([] if os.name == 'nt' else ['-fPIC']), capture_output=True).returncode == 0:
@@ -92,7 +90,9 @@ def collect(folder):
 
 def build(folder, out_dir):
     folder = os.path.abspath(folder)
-    base = os.path.join(out_dir or os.path.dirname(folder), os.path.basename(folder))
+    destination = out_dir or os.path.dirname(folder)
+    os.makedirs(destination, exist_ok=True)
+    base = os.path.join(destination, os.path.basename(folder))
     pack_path, index_path = base + '.nxpack', base + '.nxidx'
     items = collect(folder)
     if not items or len(items) > 100000:

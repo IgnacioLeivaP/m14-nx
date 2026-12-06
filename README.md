@@ -1,5 +1,19 @@
 # mtg14-nx — Magic: The Gathering – Duels of the Planeswalkers 2014 for the Nintendo Switch
 
+<!-- magic-series:start -->
+## Other Magic / Duels ports for Nintendo Switch
+
+These projects port the Xbox 360 games to Nintendo Switch. Each year needs its own
+game files and installation steps. Check the requirements in the linked guide before starting.
+
+| Game | Required original version | Project and installation guide |
+|---|---|---|
+| Duels of the Planeswalkers (2009) | Xbox 360 + required PC data | [m09-nx](https://github.com/IgnacioLeivaP/m09-nx#start-here) |
+| Magic 2012 | Xbox 360 | [m12-nx](https://github.com/IgnacioLeivaP/m12-nx#start-here) |
+| Magic 2013 | Xbox 360 | [m13-nx](https://github.com/IgnacioLeivaP/m13-nx#start-here) |
+| Magic 2015 | Xbox 360 | [m15-nx](https://github.com/IgnacioLeivaP/m15-nx#start-here) |
+<!-- magic-series:end -->
+
 A **static recompilation** of the Xbox 360 XBLA game *Magic: The Gathering – Duels of the Planeswalkers 2014*
 (title `584112C5`) to the Nintendo Switch, built with [ReXGlue](https://github.com/rexglue/rexglue-sdk): the game's
 PowerPC code is translated to C++ ahead of time and compiled into a native Nintendo Switch program (`.nro`). No
@@ -9,101 +23,97 @@ emulator is involved and the console does not run any Xbox code.
 translated code is included. You supply your own legally purchased copy; the installer turns it into the folder that
 goes on the console's SD card, on your own machine.
 
+---
+
+## Start here
+
+In short: install the programs once, put your game files in `input`, double-click
+`build.bat`, copy the result to the SD card.
+
+### 1. Install the programs (only once)
+
+Open **PowerShell** and run these lines one by one (or install the same programs by hand):
+
+```powershell
+winget install Python.Python.3.12
+```
+
+```powershell
+winget install Git.Git
+```
+
+```powershell
+winget install Microsoft.VisualStudio.2022.BuildTools --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.VC.Llvm.Clang --includeRecommended"
+```
+
+(The Visual Studio Build Tools bring the C++ libraries, CMake, Ninja and clang the build uses.)
+
+Then install **devkitPro** with its [graphical installer](https://github.com/devkitPro/installer/releases)
+(the `devkitProUpdater` `.exe`): keep the default folder `C:\devkitPro` and tick
+**Switch Development**.
+
+Restart the PC after installing everything. You do not need to install anything else:
+`build.bat` installs the Python packages it needs and downloads the build dependencies
+by itself (about 1.5 GB, only the first time).
+
+### 2. Download this project
+
+Click **Code → Download ZIP** at the top of this page and extract it to a **short folder
+without special letters**, for example `C:\m14-nx` (long paths such as the Downloads
+folder can break the compiler; `build.bat` tells you if the path is too long).
+
+### 3. Put your game files in `input`
+
+Copy into the `input` folder, **as they are** (whole folders are fine):
+
+| What | File | Needed |
+|---|---|---|
+| The game (XBLA) | the package in `584112C5\000D0000\`, about 987 MB | yes |
+| Title Update #2 | `tu00000002_00000000`, about 5.8 MB | yes |
+| DLC (Deck Packs 1–3, Magic 2014 Expansion) | the packages in `584112C5\00000002\` | no |
+| Your icon for the Homebrew Menu | `icon.png` or `icon.jpg`, any size | no |
+
+Compressed files (`.zip`, `.7z`) must be extracted first. Every file is checked by its
+SHA-256; modified copies are rejected. The exact hashes are in
+[install/games/mtg14.json](install/games/mtg14.json).
+
+### 4. Optional: name, author and icon
+
+Open `settings.ini` with Notepad to change the name and author shown in the Homebrew Menu,
+or the path of the icon. The icon is cropped to a square and resized for you. You can
+change them later and run `build.bat` again: only the NRO is rebuilt, in a few minutes.
+
+### 5. Double-click `build.bat`
+
+It checks the programs (and tells you how to install any that is missing), checks your
+files, downloads the dependencies the first time and builds everything. The first build
+takes a long time (one to several hours, depending on the PC); leave the window open.
+
+If it stops with an error, read the message, fix it and double-click `build.bat` again:
+the steps that already finished are not repeated. Everything is also written to
+`output\build.log` (attach it if you ask for help).
+
+### 6. Copy to the SD card and play
+
+When it says **READY**, copy the `output\switch` folder to the root of the SD card (so the
+game ends up in `sdmc:/switch/mtg14-nx/`). When updating, copy over the old files and do not
+delete the folder on the SD card: your saves and settings live in it.
+
+Start the game with **title takeover**: hold **R** while you open any installed game, then
+pick Magic 2014 in the Homebrew Menu. From the Album it does not get enough memory.
+
+Advanced: `build.bat --check` only checks the programs and files; `--help` lists the other
+options. Technical details of every step: [docs/BUILD.md](docs/BUILD.md);
+what was tested: [docs/VALIDATION.md](docs/VALIDATION.md).
+
 ## Nintendo Switch hardware test
 
-On November 18, 2026 the maintainer confirmed that the updated build runs on Nintendo Switch hardware and that the dark-screen fix resolved the issue. The fix addresses a battlefield that could stay dark after card zoom or the opening-hand mulligan. The fix is built into the port.
+On November 18, 2026 the maintainer confirmed that the port runs on Nintendo Switch hardware and that the dark-screen
+fix resolved the issue (a battlefield that could stay dark after card zoom or the opening-hand mulligan). The fix is
+built into the port.
 
-The hardware result applies to the tested local build. The public-source snapshot carries the same fix and has not been rebuilt and tested on hardware separately.
-
-## Requirements
-
-Build on Windows. For playback, use a Nintendo Switch already set up to run homebrew.
-
-| What | Why |
-|---|---|
-| Your own copy of the game | `default.xex`, `default.xexp`, `DATA_CORE.WAD`, `DATA_DECKS_D14.WAD` and the Title Update WADs (`UPDATE_DATA_*.WAD`). Optional: the DLC packages. |
-| Python 3.8 or newer | the installer and the tools, plus `Pillow`, `numpy` and `xxhash` (`py -m pip install Pillow numpy xxhash`) |
-| Visual Studio 2022 Build Tools | CMake and Ninja (no MSVC compiler needed) |
-| LLVM / clang | to build the ReXGlue code generator |
-| [devkitPro](https://devkitpro.org) with the `switch-dev` packages | devkitA64, libnx and deko3d: the console toolchain |
-| `git` | to fetch the SDK's large third-party libraries (once) |
-| `plume`, `uam`, `imgui`, `reblue-XenosRecomp` | `--thirdparty`; see [THIRD_PARTY.md](THIRD_PARTY.md) |
-
-## Install
-
-1. Put the eight extracted files listed below in a dedicated input folder. The extracted Title Update files are required. The original Title Update package passed with `--tu` is optional and used for verification.
-2. Set up the SDK and renderer dependencies and the host shader tools. The shader tools are required for a playable build. [Build instructions](docs/BUILD.md)
-3. Open **Command Prompt** in the repository and run the following example. Remove the `--dlc`, `--tu`, or `--icon` line for any option you are skipping. Choose a dedicated build folder outside this repository and separate from your inputs.
-
-```bat
-py -3 install\install.py --game mtg14 ^
-    --data  "C:\M14\game" ^
-    --dlc   "C:\M14\dlc" ^
-    --tu    "C:\M14\title-update" ^
-    --icon  "C:\M14\icon.jpg" ^
-    --thirdparty "C:\M14\thirdparty" ^
-    --work  "C:\M14\build" ^
-    --out   "C:\M14\output"
-```
-
-`--dlc`, `--tu` and `--icon` are optional. The SDK is `sdk/` inside this repository, so nothing has to be pointed at
-it. Its large third-party libraries (FFmpeg, SDL3, glslang, Vulkan headers…) are **not** copied here: fetch them once,
-before the first build, with
-
-```bat
-py -3 install\fetch_thirdparty.py
-```
-
-To use an existing local SDK checkout, run `py -3 install\fetch_thirdparty.py --source "C:\M14\rexglue-sdk"`.
-
-`--data` must contain the game files; `--xex`/`--xexp` can point at them individually if they are elsewhere. Add
-`--dry-run` to see every step and command without touching anything. `install\install.py --help` lists the rest.
-
-The NRO's **icon is yours**: `--icon <image>` (256x256 JPEG or PNG). Without it the build makes an NRO with no icon;
-nothing of the sort is distributed with this repository.
-
-What the installer does, in order:
-
-1. checks Python, CMake, Ninja, clang, devkitPro and the Python modules, and tells you what to install if any is missing;
-2. checks the SHA256 of every file you supplied (tables below) and refuses to continue if one does not match;
-3. copies the game to a work folder outside the repository;
-4. draws the PlayStation and Switch button icon variants from the game's own textures (`tools/mtg14_iconos.py`);
-5. builds the menus from *your* copy of the game, on the fly (`install/mtg14_lua.py`): the main menu loses the entries
-   that need Xbox Live, achievements and the store, the DLC enumeration shows only its loading ring, one press is
-   enough on the title screen, and the Settings menu gains language, button icons and DLC rows. No script text and no
-   bytecode of the game is distributed with this repository;
-6. translates the game's shaders for the console's GPU (`--skip-shaders` to leave this out);
-7. builds the asset pack (`game_root.nxpack` + `.nxidx`);
-8. runs the ReXGlue code generator on your `default.xex`;
-9. compiles the `.nro` with devkitA64 (with your `--icon`, if given);
-10. leaves `switch\mtg14-nx\`, ready for the SD card, next to a `SHA256_mtg14-nx.txt` of everything in it.
-
-Copy the generated `switch/mtg14-nx/` folder so the SD card contains `sd:/switch/mtg14-nx/mtg14.nro`. Keep `game_root.nxpack`, `game_root.nxidx`, `deko3d_glsl.bin`, `lua/`, and any `dlc/` beside the NRO. Use the generated checksum file to verify the copy.
-
-### Files you have to provide
-
-| File | Where | SHA256 | Size |
-|---|---|---|---|
-| `default.xex` | base game (the `584112C5` folder of your XBLA copy) | `0aab95bec6aee6b82ac92a36b0af17e1a5840bfeec4f9fb9889eb620b17633b7` | 16 166 912 |
-| `default.xexp` | Title Update | `0dc3022934e8f7f02ab92c77f94ce4219b43380cb093da07fdb4c9920a1edcc0` | 1 359 872 |
-| `DATA_CORE.WAD` | base game | `5b40fa9e4c4fd1b17b05538e6df4ba0b26541b18f43e434c508333d0e6c4d2d0` | 426 830 060 |
-| `DATA_DECKS_D14.WAD` | base game | `4cdd4585f2995df374cb1a963db06e0ef261e1e5127830747aad5226f8186f9d` | 181 163 596 |
-| `UPDATE_DATA_CORE.WAD` | Title Update | `61c5e11ff0f901ed6ee46ca928f2fb7944ac141ae882425eb45fdffe1708955a` | 1 567 928 |
-| `UPDATE_DATA_DECKS_D14.WAD` | Title Update | `ec057ced0933f83057fcc02ff835ae3e2b35f45593f5c97e2d9f498b57ad20c0` | 1 727 102 |
-| `UPDATE_DATA_DECKS_E14.WAD` | Title Update (expansion decks) | `b3155823df1b488339f70a0e2e999ad54b3f8742cdd55bdcc5de521c79314340` | 799 399 |
-| `UPDATE_DATA_DLC_0001.WAD` | Title Update (DLC list) | `11bfad36a7f8123a5db2aeedcdae46a68e39bbd88dd6ec8a8063ff1f29325644` | 205 520 |
-
-The Title Update package itself (`tu00000002_00000000`) is checked when you pass `--tu`, and the four DLC packages when
-you pass `--dlc`: their SHA256 are in [`install/games/mtg14.toml`](install/games/mtg14.toml). Without the DLC the base
-campaign still works.
-
-## Launching on the console
-
-Hold **R** while starting any game from the home menu, then open the Homebrew Menu and start `mtg14`. A title takeover
-is required: from the Album the applet does not get enough memory.
-
-At its first start the game writes `sdmc:/switch/mtg14-nx/mtg14.toml` with only your options. Everything else is
-compiled in.
+That hardware result applies to the maintainer's local build. A build made from scratch with `build.bat` was checked
+against it on a PC (see [docs/VALIDATION.md](docs/VALIDATION.md)); it has not been tested on hardware separately.
 
 ## What works
 
@@ -117,29 +127,31 @@ compiled in.
   live side by side.
 - Settings menu with three rows the original never had: **Language**, **Button icons** and a read-only **DLC** line that
   lists the packs the port found.
+- A single press on the title screen.
 - Renders with Renut's Direct3D-level renderer on deko3d, docked and handheld, touch screen as the game's own input.
 
 ## Known limitations
 
-The hardware confirmation covers the dark-screen fix and general operation. These limitations still apply:
-
 - **Videos are skipped** (the intro and the studio logos); the game goes straight to the menu.
 - The main menu keeps the local game, the campaign, the deck manager and the settings; leaderboards, online play,
-  achievements, downloadable content and the store are hidden, because there is nothing behind them on a Switch.
-- The first start enumerates the DLC packages for a few seconds (about six on a PC); only the loading ring is shown.
+  achievements and the store are hidden, because there is nothing behind them on a Switch.
+- The first start enumerates the DLC packages for a while (about six seconds on a PC, longer on the console); only the
+  loading ring is shown.
 - The DLC row reports the packs it found, not what the game actually loaded ("sin verificar").
 - Changing the button-icon style takes effect on the next start and the game does not say so.
-- Hardware test coverage is unconfirmed for the Switch button icons on screen, a full duel against
-  the computer, the DLC campaigns and decks, the promotion of the first start and the "Additional content" entry. Treat
-  those as untested.
-- The port's own extra options (frame rate, logging, renderer) are set in `mtg14.toml`, not in a menu.
+- Hardware test coverage is unconfirmed for the Switch button icons on screen, a full duel against the computer, the
+  DLC campaigns and decks, the promotion of the first start and the "Additional content" entry. Treat those as
+  untested.
+- The port's own extra options (frame rate, logging, renderer) are set in `mtg14.toml`, not in a menu. The game writes
+  that file next to the NRO at its first start.
 - The test runs were made on a PC with the audio muted: sound quality has not been verified.
 
 ## What is not in this repository
 
-- `app/thirdparty/` — `plume`, `uam`, `imgui` and `reblue-XenosRecomp`: pass it with `--thirdparty`.
+- `app/thirdparty/` — `plume`, `uam`, `imgui` and `reblue-XenosRecomp`: downloaded automatically from the pinned
+  renut-nx revision, with the eight files this port changes (`install/thirdparty_overlay/`).
 - The **large** third-party libraries of the SDK (`sdk/thirdparty/`): each one has a public repository and its own
-  license, so they are fetched instead of copied — `install\fetch_thirdparty.py`. The SDK's own source, its CMake and
+  license, so they are fetched instead of copied — `tools/fetch_thirdparty.py`. The SDK's own source, its CMake and
   the small dependencies **are** here.
 - The native PM4-ring Vulkan renderer (`app/src/me/masseffect`, `mtg14_api_*`, `mtg14_port_shaders`): this port draws
   with Renut, so that tree is not part of this repository.
@@ -153,24 +165,28 @@ own code (`app/`), its configuration (`app/*.toml`), the CMake glue, the toolcha
 
 ```
 app/                the port's own code (C++), its CMake glue and configuration
-install/            install.py, mtg14_lua.py (the menus), fetch_thirdparty.py and games/mtg14.toml
+install/            install.py, mtg14_lua.py (the menus), thirdparty_overlay/ and games/mtg14.json
 sdk/                the ReXGlue fork this port uses (source and CMake; its big libraries are fetched)
-tools/              the tools the installer runs (WAD, Lua, shaders, icons, asset pack) + check_clean.py
+tools/              dependency fetcher, STFS extraction, shaders, icons, asset pack and publication checks
+input/              put the original Xbox packages and optional icon here
+build.bat           Windows launcher
+settings.ini        Homebrew Menu name, author and icon
 docs/BUILD.md       how the pieces fit, step by step
 THIRD_PARTY.md      every dependency, its origin and its license
-LICENSE              GPL-3.0-or-later for project-owned code
+LICENSE             GPL-3.0-or-later for project-owned code
 ```
-
-Another game of the saga is installed by adding `install/games/<game>.toml` with its own hashes, paths and Lua
-operations; the installer is not specific to Magic 2014.
 
 ## AI usage disclosure
 
-OpenAI Codex helped prepare the source snapshot, update the installation instructions, and check that local game files are excluded. The maintainer reported the Switch hardware result.
+OpenAI Codex helped prepare the first source snapshot, update the installation instructions, and check that local game
+files are excluded. Anthropic Claude made the one-click build (`build.bat`, the installer and its checks) and tested it
+from a clean copy. The maintainer reported the Switch hardware result.
 
 ## License
 
-Project-owned code is licensed under GPL-3.0-or-later, following the other Magic Switch ports. ReXGlue and its Horizon layer retain BSD-3-Clause. The reNut renderer is included under the author's written redistribution permission for the Magic ports. Other dependencies retain their own terms. [Project license](LICENSE) ? [Third-party notices](THIRD_PARTY.md)
+Project-owned code is licensed under GPL-3.0-or-later, following the other Magic Switch ports. ReXGlue and its Horizon
+layer retain BSD-3-Clause. The reNut renderer is included under the author's written redistribution permission for the
+Magic ports. Other dependencies retain their own terms. [Project license](LICENSE) · [Third-party notices](THIRD_PARTY.md)
 
 ## Credits
 

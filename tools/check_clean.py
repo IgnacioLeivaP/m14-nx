@@ -39,7 +39,7 @@ EXT_PROHIBIDAS = {
     '.xex', '.xexp', '.xbe', '.xap', '.wad', '.nxpack', '.nxidx', '.pack', '.nsp', '.xci', '.nro', '.nso', '.nca',
     '.bin', '.tdx', '.dds', '.luac', '.lua', '.lob', '.xma', '.wmv', '.bik', '.ogg', '.wav', '.mp3', '.iso',
     '.stfs', '.elf', '.kip', '.pak', '.zip', '.7z', '.rar', '.png', '.jpg', '.jpeg', '.gif', '.bmp', '.ico',
-    '.ttf', '.otf', '.pdb', '.dll', '.exe', '.obj', '.lib', '.a', '.o',
+    '.raw', '.ttf', '.otf', '.pdb', '.dll', '.exe', '.obj', '.lib', '.a', '.o',
 }
 # En la zona vendida solo se prohibe lo que es un binario o un dato del juego: sus imagenes de documentacion y sus
 # datos de prueba son de sus autores.
@@ -49,7 +49,18 @@ EXT_VENDIDA = {
     '.stfs', '.elf', '.kip', '.pak', '.zip', '.7z', '.rar', '.pdb', '.dll', '.exe', '.obj', '.lib', '.a', '.o',
 }
 CARPETAS_PROHIBIDAS = {'generated', 'obj', 'bin', 'build', 'out'}
-CARPETAS_IGNORADAS = {'.git', '__pycache__'}   # las que deja Python al ejecutar las herramientas
+
+
+def git_files(repo):
+    """Los archivos que Git sigue o anadiria (no ignorados); None fuera de un checkout de Git."""
+    import subprocess
+    try:
+        out = subprocess.run(['git', '-C', repo, 'ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+                             capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return sorted({p.decode('utf-8') for p in out.split(b'\0')
+                   if p and os.path.isfile(os.path.join(repo, p.decode('utf-8')))})
 TEXTO = {'.py', '.md', '.toml', '.json', '.txt', '.cmake', '.cpp', '.h', '.hpp', '.inc', '.hlsl', '.hlsli', '.sh',
          '.ps1', '.yml', '.yaml', '.gitignore', '.in'}
 
@@ -157,9 +168,12 @@ def cabecera(ruta, solo_juego=False):
 def referencias(raiz):
     """Carpetas cuyos archivos no pueden aparecer en el repositorio (los datos del usuario, en modo lectura)."""
     proyecto = os.path.dirname(os.path.abspath(raiz))
-    return [c for c in (os.path.join(proyecto, 'game'), os.path.join(proyecto, 'tu'),
-                        os.path.join(proyecto, 'dlc'), os.path.join(proyecto, 'nx', 'out', 'pack'))
-            if os.path.isdir(c)]
+    candidatas = [os.path.join(proyecto, n) for n in ('game', 'tu', 'dlc', os.path.join('nx', 'out', 'pack'))]
+    # Los paquetes Xbox originales (juego y DLC) guardados junto al proyecto.
+    for nombre in sorted(os.listdir(proyecto)):
+        if nombre.startswith('Magic - The Gathering'):
+            candidatas.append(os.path.join(proyecto, nombre))
+    return list(dict.fromkeys(c for c in candidatas if os.path.isdir(c)))
 
 
 def sueltos(raiz):
@@ -185,13 +199,15 @@ def main():
 
     problemas = []
     archivos = []
-    for base, dirs, files in os.walk(repo):
-        dirs[:] = sorted(d for d in dirs if d not in CARPETAS_IGNORADAS)
-        for d in dirs:
-            if d.lower() in CARPETAS_PROHIBIDAS:
-                problemas.append('carpeta prohibida: %s' % os.path.relpath(os.path.join(base, d), repo))
-        for nombre in sorted(files):
-            archivos.append(os.path.join(base, nombre))
+    # Solo lo que Git publicaria: input/, output/ y deps/ (los datos y compilados del usuario) quedan fuera.
+    seguidos = git_files(repo)
+    if seguidos is None:
+        ap.error('la comprobacion de publicacion necesita un checkout de Git')
+    for rel in seguidos:
+        partes = rel.split('/')
+        if any(parte.lower() in CARPETAS_PROHIBIDAS for parte in partes[:-1]):
+            problemas.append('carpeta prohibida: %s' % rel)
+        archivos.append(os.path.join(repo, *partes))
 
     hashes = {}
     powerpc = 0

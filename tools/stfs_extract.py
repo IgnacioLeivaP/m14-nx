@@ -1,8 +1,9 @@
 """Extracts an Xbox 360 STFS package (LIVE/PIRS/CON) into a folder.
 
-SA2 ships on XBLA as a LIVE package (content type 0x000D0000, the game) and a
-second LIVE package (content type 0x00000002, the "Battle" DLC). Both are
-read-only STFS volumes. This only reads; it never writes into the package.
+Magic 2014 ships on XBLA as a LIVE package (content type 0x000D0000, the game);
+its Title Update is a LIVE package of type 0x000B0000 and each DLC one of type
+0x00000002. The installer calls extract() on the game and the Title Update by
+itself; the DLC packages are used as they are. This only reads the package.
 
 Usage: python tools/stfs_extract.py <package> <out_dir> [--list]
 """
@@ -101,33 +102,21 @@ class Stfs:
         return out
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('package')
-    ap.add_argument('out_dir')
-    ap.add_argument('--list', action='store_true')
-    a = ap.parse_args()
-
-    p = Stfs(a.package)
-    print(f'{p.display_name!r} title {p.title_id:08X} content {p.content_type:08X} '
-          f'read_only={p.read_only} blocks={p.alloc_blocks}')
+def extract(package, out_dir, log=print):
+    """Writes every file of the package under out_dir. Returns the number of bytes written."""
+    p = Stfs(package)
     ents = p.entries()
     by_index = {e['index']: e for e in ents}
-
-    def path_of(e):
-        parts = [e['name']]
-        while e['parent'] != -1:
-            e = by_index[e['parent']]
-            parts.append(e['name'])
-        return os.path.join(*reversed(parts))
-
+    root = os.path.abspath(out_dir)
     total = 0
     for e in ents:
-        rel = path_of(e)
-        if a.list:
-            print(f"{'<dir>' if e['dir'] else e['size']:>12}  {rel}")
-            continue
-        dst = os.path.join(a.out_dir, rel)
+        parts, cur = [e['name']], e
+        while cur['parent'] != -1:
+            cur = by_index[cur['parent']]
+            parts.append(cur['name'])
+        dst = os.path.abspath(os.path.join(root, *reversed(parts)))
+        if os.path.commonpath([dst, root]) != root or any(x in ('', '.', '..') for x in parts):
+            raise ValueError('unsafe file name in the package: ' + '/'.join(reversed(parts)))
         if e['dir']:
             os.makedirs(dst, exist_ok=True)
             continue
@@ -141,10 +130,40 @@ def main():
                 out.write(data)
                 left -= len(data)
         if left:
-            sys.exit(f'short read on {rel}: {left} bytes missing')
+            raise ValueError('short read on %s: %d bytes missing' % (e['name'], left))
         total += e['size']
+    p.f.close()
+    log('   %s: %d files, %.1f MiB' % (p.display_name or os.path.basename(package), len(ents), total / 2 ** 20))
+    return total
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('package')
+    ap.add_argument('out_dir')
+    ap.add_argument('--list', action='store_true')
+    a = ap.parse_args()
+
     if not a.list:
-        print(f'{len(ents)} entries, {total / 2**20:.1f} MiB written to {a.out_dir}')
+        extract(a.package, a.out_dir)
+        return
+    p = Stfs(a.package)
+    print(f'{p.display_name!r} title {p.title_id:08X} content {p.content_type:08X} '
+          f'read_only={p.read_only} blocks={p.alloc_blocks}')
+    ents = p.entries()
+    by_index = {e['index']: e for e in ents}
+
+    def path_of(e):
+        parts = [e['name']]
+        while e['parent'] != -1:
+            e = by_index[e['parent']]
+            parts.append(e['name'])
+        return os.path.join(*reversed(parts))
+
+    for entry in ents:
+        size = '<dir>' if entry['dir'] else entry['size']
+        print(f'{size:>12}  {path_of(entry)}')
+    p.f.close()
 
 
 if __name__ == '__main__':

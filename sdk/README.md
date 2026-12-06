@@ -1,5 +1,13 @@
 # ReXGlue SDK fork with the Horizon (Nintendo Switch) layer
 
+> **Copy for the Magic 2014 port.** This tree is the same fork several Xbox 360 ports of this author share
+> (hence the mentions of Mass Effect below and the `masseffect_` cvar prefix in the code): the port of *Magic 2014*
+> builds against it with one change of its own, a VFS fix so the game finds its Title Update on `update:` (the game
+> never looks for it on `game:`; `src/system/runtime.cpp`). Its `LICENSE` and every copyright notice are kept as they
+> were. The **large** third-party libraries under `thirdparty/` are not copied here: fetch them with
+> `tools/fetch_thirdparty.py sdk` of the repository that contains this folder. The fork is distributed under the same
+> BSD-3-Clause (see `LICENSE`); the small third-party libraries that are copied here keep their own license files.
+
 This is a fork of the [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk) v0.10.0 (commit `c94f5eb`) used by the
 Mass Effect Xbox 360 to Nintendo Switch static-recompilation port. It adds:
 

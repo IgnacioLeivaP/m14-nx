@@ -1,0 +1,272 @@
+{
+  "schema": 1,
+  "id": "mtg14",
+  "title": "Magic: The Gathering - Duels of the Planeswalkers 2014",
+  "title_id": "584112C5",
+  "nro": "mtg14.nro",
+  "sdcard_folder": "mtg14-nx",
+  "pack_name": "game_root",
+  "sdk_min": "0.10.0",
+  "shader_wads": [
+    "DATA_CORE.WAD",
+    "UPDATE_DATA_CORE.WAD"
+  ],
+  "_runtime_shaders_note": "Five shaders the game creates while it runs, not stored as .SHA files in the WADs: four are whole inside the executable image the code generator writes (taken from there by name), and one is a WAD shader whose header the game rewrites (4 bytes) before creating it. Names are the XXH3-64 of the container, as Renut's renderer looks them up; they match the build tested on the console.",
+  "image_shaders": [
+    "ps_67660fa0ba3e0a53",
+    "ps_7712d067fe3b1ed3",
+    "ps_7b1f90476ff49ea5",
+    "vs_9d7d9f03c1801f8d"
+  ],
+  "patched_shaders": [
+    {
+      "from": "vs_673aabf12fbd104f",
+      "offset": 312,
+      "bytes": "31323530",
+      "to": "vs_a08dc5a29ab16944"
+    }
+  ],
+  "release_shaders": false,
+  "early_alpha": true,
+  "_release_shaders_note": "false: every translated shader is built into the NRO, as in the build tested on the console (no deko3d_glsl.bin beside it).",
+  "codegen": {
+    "manifest": "mtg14_manifest.toml",
+    "profile": "optimised",
+    "env": {
+      "REX_MAX_JUMP_TABLE_ENTRIES": "4096"
+    }
+  },
+  "_lua_note": "The menus are pulled from the user's WAD and patched here, at install time: the repository carries neither the text nor the bytecode of the game. patch: which operation of install/mtg14_lua.py is applied; sha256: how the file tested on the console ended up (if it differs, a warning is printed and the install continues).",
+  "lua": [
+    {
+      "module": "menus.frontend.main_menu",
+      "out": "menus.frontend.main_menu.luac",
+      "wad": "UPDATE_DATA_CORE.WAD",
+      "entry": "UPDATE_DATA_CORE/DATA_ALL_PLATFORMS/LUBE/LOGIC/MENUS/FRONTEND/MAIN_MENU.LOB",
+      "patch": "main_menu",
+      "sha256": "81a5fe1c1abfac9eb18e48bf7a813460897a22df6a276753652c0f01320695b5",
+      "info": "removes the Xbox Live, achievements and store rows and the promotions banner from the main menu"
+    },
+    {
+      "module": "menus.frontend.main_menu_layout",
+      "out": "menus.frontend.main_menu_layout.luac",
+      "wad": "DATA_CORE.WAD",
+      "entry": "DATA_CORE/DATA_X360/LUBE/LAYOUT/H1080_DEFAULT/MENUS/FRONTEND/MAIN_MENU_LAYOUT.LOB",
+      "patch": "main_menu_layout",
+      "sha256": "9e91c5623ced6c5edb9ba66f00593824d7626f99087bd4ff588252b0e72b76fd",
+      "info": "moves off screen the three Xbox texts that were left on their own"
+    },
+    {
+      "module": "menus.frontend.extras_menu",
+      "out": "menus.frontend.extras_menu.luac",
+      "wad": "DATA_CORE.WAD",
+      "entry": "DATA_CORE/DATA_ALL_PLATFORMS/LUBE/LOGIC/MENUS/FRONTEND/EXTRAS_MENU.LOB",
+      "patch": "extras_menu",
+      "sha256": "5b007d7225af89feef7808468e2302f352d7c83a6fb827c1f43ffb7e24cea114",
+      "info": "removes from Extras the promotions and the unlocks that do not exist in this port"
+    },
+    {
+      "module": "menus.startup.press_start",
+      "out": "menus.startup.press_start.lua",
+      "wad": "DATA_CORE.WAD",
+      "entry": "DATA_CORE/DATA_ALL_PLATFORMS/LUBE/LOGIC/MENUS/STARTUP/PRESS_START.LOB",
+      "patch": "press_start",
+      "sha256": "0dcb0d2f0740b7deefc971dd37c5b7d5e5313f319a81a86856a34c0748193a96",
+      "info": "a single press on the title screen, without promotions"
+    },
+    {
+      "module": "menus.dialog.content_enumeration",
+      "out": "menus.dialog.content_enumeration.lua",
+      "wad": "DATA_CORE.WAD",
+      "entry": "DATA_CORE/DATA_ALL_PLATFORMS/LUBE/LOGIC/MENUS/DIALOG/CONTENT_ENUMERATION.LOB",
+      "patch": "content_enumeration",
+      "sha256": "9689d1cb4db491e3dc4cc6143e77e3ce88f4c00dafdff3fb1da91354a12c2b61",
+      "info": "while the DLC loads only the loading ring shows, without covering the menu"
+    },
+    {
+      "module": "menus.frontend.help_options_basic_settings",
+      "out": "menus.frontend.help_options_basic_settings.lua",
+      "wad": "DATA_CORE.WAD",
+      "entry": "DATA_CORE/DATA_ALL_PLATFORMS/LUBE/LOGIC/MENUS/FRONTEND/HELP_OPTIONS_BASIC_SETTINGS.LOB",
+      "patch": "settings",
+      "sha256": "0a3f45b54dc95eb564eb69f6038b19a3604ef1a4bdeeb94cd1e4097b5e088c5a",
+      "info": "the Settings menu with Language, button icons and the DLC state"
+    },
+    {
+      "module": "menus.frontend.help_options_basic_settings_layout",
+      "out": "menus.frontend.help_options_basic_settings_layout.lua",
+      "wad": "DATA_CORE.WAD",
+      "entry": "DATA_CORE/DATA_ALL_PLATFORMS/LUBE/LAYOUT/H1080_DEFAULT/MENUS/FRONTEND/HELP_OPTIONS_BASIC_SETTINGS_LAYOUT.LOB",
+      "patch": "layout_helper",
+      "sha256": "69c946b9728f2f85bee9720c50e957f5b24a1a2d1f547da3aa80c883fcf63153",
+      "info": "the Settings layout: adds the new rows and moves the ones it had"
+    }
+  ],
+  "base_package": {
+    "name": "DA8D71B8E8DD7CE5FA1A86E2F0AF9CC28386EAE058",
+    "size": 987140096,
+    "sha256": "0286882638e2fb47b1e358cf9d9fe7c600a838dd8a712f964e947023e3e187f2"
+  },
+  "tu_package": {
+    "file": "tu00000002_00000000",
+    "name": "tu00000002_00000000",
+    "where": "tu",
+    "size": 5758976,
+    "sha256": "45fa0979b3a34c1a5131c921417321d9859baae5eebe8be382568d84faa92ea1",
+    "info": "the Title Update #2 package as downloaded (default.xexp and the UPDATE_DATA_*.WAD come from here)"
+  },
+  "requires": {
+    "xex": {
+      "file": "default.xex",
+      "name": "default.xex",
+      "size": 16166912,
+      "sha256": "0aab95bec6aee6b82ac92a36b0af17e1a5840bfeec4f9fb9889eb620b17633b7",
+      "info": "the game executable (folder of the XBLA copy of title 584112C5)"
+    },
+    "xexp": {
+      "file": "default.xexp",
+      "name": "default.xexp",
+      "size": 1359872,
+      "sha256": "0dc3022934e8f7f02ab92c77f94ce4219b43380cb093da07fdb4c9920a1edcc0",
+      "info": "the part of the executable the Title Update applies"
+    }
+  },
+  "data_files": [
+    {
+      "file": "DATA_CORE.WAD",
+      "name": "DATA_CORE.WAD",
+      "size": 426830060,
+      "sha256": "5b40fa9e4c4fd1b17b05538e6df4ba0b26541b18f43e434c508333d0e6c4d2d0",
+      "info": "the game data: menus, cards, art and sound"
+    },
+    {
+      "file": "DATA_DECKS_D14.WAD",
+      "name": "DATA_DECKS_D14.WAD",
+      "size": 181163596,
+      "sha256": "4cdd4585f2995df374cb1a963db06e0ef261e1e5127830747aad5226f8186f9d",
+      "info": "the decks of the base game"
+    },
+    {
+      "file": "UPDATE_DATA_CORE.WAD",
+      "name": "UPDATE_DATA_CORE.WAD",
+      "size": 1567928,
+      "sha256": "61c5e11ff0f901ed6ee46ca928f2fb7944ac141ae882425eb45fdffe1708955a",
+      "info": "the Title Update data"
+    },
+    {
+      "file": "UPDATE_DATA_DECKS_D14.WAD",
+      "name": "UPDATE_DATA_DECKS_D14.WAD",
+      "size": 1727102,
+      "sha256": "ec057ced0933f83057fcc02ff835ae3e2b35f45593f5c97e2d9f498b57ad20c0",
+      "info": "the decks the Title Update brings"
+    },
+    {
+      "file": "UPDATE_DATA_DECKS_E14.WAD",
+      "name": "UPDATE_DATA_DECKS_E14.WAD",
+      "size": 799399,
+      "sha256": "b3155823df1b488339f70a0e2e999ad54b3f8742cdd55bdcc5de521c79314340",
+      "info": "the expansion decks the Title Update brings"
+    },
+    {
+      "file": "UPDATE_DATA_DLC_0001.WAD",
+      "name": "UPDATE_DATA_DLC_0001.WAD",
+      "size": 205520,
+      "sha256": "11bfad36a7f8123a5db2aeedcdae46a68e39bbd88dd6ec8a8063ff1f29325644",
+      "info": "the list of downloadable content the Title Update brings"
+    }
+  ],
+  "optional_data": [
+    "0001.png",
+    "0002.png",
+    "0003.png",
+    "0004.png",
+    "0005.png",
+    "0006.png",
+    "0007.png",
+    "0008.png",
+    "0009.png",
+    "0010.png",
+    "0011.png",
+    "0012.png",
+    "0013.png",
+    "0014.png",
+    "0015.png",
+    "0016.png",
+    "0017.png",
+    "0018.png",
+    "0019.png",
+    "0020.png",
+    "0021.png",
+    "0022.png",
+    "0023.png",
+    "0024.png",
+    "0025.png",
+    "0026.png",
+    "0027.png",
+    "0028.png",
+    "0029.png",
+    "0030.png",
+    "ArcadeInfo.xml",
+    "Audio",
+    "AvatarAwards",
+    "Movies",
+    "Version.txt",
+    "kmrb_91.PNG",
+    "title.png",
+    "title64.png"
+  ],
+  "dlc_packages": [
+    {
+      "file": "E7404001BE360F813D0D69A3F63F5A74756668CA58",
+      "name": "E7404001BE360F813D0D69A3F63F5A74756668CA58",
+      "package": "E7404001BE360F813D0D69A3F63F5A74756668CA58",
+      "size": 25776128,
+      "sha256": "9cc624fa09463ee8143c49af8d9ee09d23b152060ec3beb48ae952f601c62c8c",
+      "id": 1,
+      "label": "Deck Pack 1",
+      "info": "purchased DLC package"
+    },
+    {
+      "file": "055AC0E481D24F9D70FA85D03B08AB439CDD72CF58",
+      "name": "055AC0E481D24F9D70FA85D03B08AB439CDD72CF58",
+      "package": "055AC0E481D24F9D70FA85D03B08AB439CDD72CF58",
+      "size": 26120192,
+      "sha256": "76723ef83135f68626f42dd7f457833965434dac84c6a7e2fff19268ddd88281",
+      "id": 2,
+      "label": "Deck Pack 2",
+      "info": "purchased DLC package"
+    },
+    {
+      "file": "5CEDAEA9670D114593BEAFCC0A440BC853D77DC558",
+      "name": "5CEDAEA9670D114593BEAFCC0A440BC853D77DC558",
+      "package": "5CEDAEA9670D114593BEAFCC0A440BC853D77DC558",
+      "size": 26968064,
+      "sha256": "ab273efa1ca7f6c11194b68c22b3afed3999c3c34be63376dc1377a2ba648106",
+      "id": 3,
+      "label": "Deck Pack 3",
+      "info": "purchased DLC package"
+    },
+    {
+      "file": "672D9DC1F956494BB0CFE2D8207A9B049A93A05058",
+      "name": "672D9DC1F956494BB0CFE2D8207A9B049A93A05058",
+      "package": "672D9DC1F956494BB0CFE2D8207A9B049A93A05058",
+      "size": 188661760,
+      "sha256": "42594d0c80428d5d5e5f70400dfc2a4a79dbd6ca8714d02d8884a82904bc73c7",
+      "id": 4,
+      "label": "Magic 2014 Expansion",
+      "info": "purchased DLC package"
+    }
+  ],
+  "sources": {
+    "manifest": "app/mtg14_manifest.toml",
+    "generated_dir": "app/generated",
+    "renut_dump": "out/renut_shader_dump",
+    "shader_dir": "out/deko3d_shaders",
+    "pc_build_dir": "out/pc",
+    "renut_switch": "out/renut_switch",
+    "renut_release": "out/renut_switch_release",
+    "asset_pack_dir": "out/pack",
+    "host_build_dir": "out/host",
+    "build_dir": "out/nx"
+  }
+}
